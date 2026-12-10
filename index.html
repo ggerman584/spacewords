@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Space Sight Words</title>
+  <!-- Lexend: Dyslexia-friendly, high-legibility font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --space-bg: #0f172a;       /* Calm, low-glare dark navy */
+      --panel-bg: #1e293b;       /* Soft slate container */
+      --card-cream: #faf6ee;     /* Warm off-white (reduces visual stress) */
+      --ink-dark: #1e293b;       /* High-contrast charcoal text */
+      --accent-gold: #f59e0b;    /* Warm star gold */
+      --accent-teal: #14b8a6;    /* Calm success green/teal */
+      --accent-coral: #f97316;   /* Soft orange for record/retry */
+      --text-light: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Lexend', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--space-bg);
+      background-image: 
+        radial-gradient(2px 2px at 40px 60px, #cbd5e1, rgba(0,0,0,0)),
+        radial-gradient(2px 2px at 150px 220px, #94a3b8, rgba(0,0,0,0)),
+        radial-gradient(2px 2px at 320px 90px, #e2e8f0, rgba(0,0,0,0)),
+        radial-gradient(2px 2px at 480px 300px, #cbd5e1, rgba(0,0,0,0)),
+        radial-gradient(2px 2px at 650px 140px, #94a3b8, rgba(0,0,0,0));
+      background-size: 700px 400px;
+      color: var(--text-light);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 680px;
+      background: var(--panel-bg);
+      border: 2px solid #334155;
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 28px;
+      margin-top: 0;
+      margin-bottom: 8px;
+      color: var(--accent-gold);
+      letter-spacing: 0.03em;
+    }
+
+    .subtitle {
+      font-size: 16px;
+      color: #cbd5e1;
+      margin-bottom: 24px;
+    }
+
+    /* Setup Screen */
+    select {
+      font-size: 22px;
+      padding: 14px 24px;
+      border-radius: 14px;
+      border: 2px solid #64748b;
+      background: var(--card-cream);
+      color: var(--ink-dark);
+      font-weight: 600;
+      width: 100%;
+      max-width: 320px;
+      margin-bottom: 24px;
+      cursor: pointer;
+    }
+
+    /* Progress Bar */
+    .progress-wrapper {
+      margin-bottom: 24px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 15px;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 16px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #475569;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-gold), var(--accent-teal));
+      transition: width 0.4s ease;
+    }
+
+    /* Dyslexia-Friendly Word Card (Strictly NO pictures) */
+    .word-card {
+      background-color: var(--card-cream);
+      color: var(--ink-dark);
+      border-radius: 20px;
+      padding: 48px 24px;
+      margin: 20px 0;
+      border: 4px solid #cbd5e1;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .target-word {
+      font-size: 72px;
+      font-weight: 700;
+      letter-spacing: 0.06em; /* Extra letter spacing for readability */
+      line-height: 1.2;
+      margin: 0;
+      user-select: none;
+    }
+
+    /* Timer & Feedback Banner */
+    .status-banner {
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: 600;
+      padding: 12px 18px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      background: rgba(15, 23, 42, 0.6);
+      color: #e2e8f0;
+      line-height: 1.4;
+    }
+    .status-success {
+      background: rgba(20, 184, 166, 0.2);
+      border: 2px solid var(--accent-teal);
+      color: #5eead4;
+    }
+    .status-retry {
+      background: rgba(249, 115, 22, 0.2);
+      border: 2px solid var(--accent-coral);
+      color: #fdba74;
+    }
+
+    /* Large Accessible Buttons */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+    }
+
+    button {
+      font-size: 20px;
+      font-weight: 600;
+      padding: 16px 28px;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-gold);
+      color: #0f172a;
+    }
+    .btn-record {
+      background: var(--accent-coral);
+      color: #ffffff;
+    }
+    .btn-stop {
+      background: #ef4444;
+      color: #ffffff;
+    }
+    .btn-secondary {
+      background: #334155;
+      color: #f8fafc;
+      border: 2px solid #64748b;
+    }
+    .btn-next {
+      background: var(--accent-teal);
+      color: #0f172a;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- SCREEN 1: Student Selection -->
+    <div id="setupScreen">
+      <h1>🚀 Space Word Mission</h1>
+      <p class="subtitle">Pick your initials to launch your word practice!</p>
+      
+      <div id="loadingMsg" style="font-size: 18px; margin: 20px 0;">Loading mission data...</div>
+      
+      <div id="pickerArea" class="hidden">
+        <select id="studentSelect" aria-label="Select your initials">
+          <option value="">-- Choose Initials --</option>
+        </select>
+        <br>
+        <button class="btn-primary" id="startBtn" disabled onclick="startMission()">Start Mission</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: Word Practice -->
+    <div id="practiceScreen" class="hidden">
+      <div class="progress-wrapper">
+        <div class="progress-label">
+          <span id="studentBadge">Astronaut: --</span>
+          <span id="wordCounter">Word 1 of 10</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <!-- Picture-free high-legibility card -->
+      <div class="word-card">
+        <p class="target-word" id="wordDisplay">word</p>
+      </div>
+
+      <div class="status-banner" id="statusBanner">
+        Tap "Record Word" and read the word out loud!
+      </div>
+
+      <div class="controls">
+        <button class="btn-record" id="recordBtn" onclick="startRecording()">🎙️ Record Word</button>
+        <button class="btn-stop hidden" id="stopBtn" onclick="stopRecording()">⏹️ Stop (<span id="timerText">20</span>s)</button>
+        <button class="btn-secondary hidden" id="playBtn" onclick="playRecording()">🔊 Hear Myself</button>
+        <button class="btn-next hidden" id="nextBtn" onclick="submitAndNext()">Next Word ➡️</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: Mission Complete -->
+    <div id="completeScreen" class="hidden">
+      <h1>🌕 Mission Complete!</h1>
+      <p class="subtitle" style="font-size: 20px; line-height: 1.6;">
+        Awesome job reading your words today, <strong id="finalName"></strong>!<br>
+        Your recordings have been sent to your teacher.
+      </p>
+      <button class="btn-primary" onclick="location.reload()">Practice Again</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES BELOW
+    // =========================================================
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwl9cKdnAi67bJ9Hyb54REZyRlMr596nL7k3pmSyH05k0B0J5biPM_47qEPmP9ADfKh0A/exec';
+
+    let allLists = {};
+    let currentStudent = '';
+    let wordQueue = [];
+    let currentIndex = 0;
+
+    // Recording & Speech state
+    let mediaRecorder;
+    let audioChunks = [];
+    let recordedBlob = null;
+    let recordedAudioUrl = null;
+    let timerInterval = null;
+    let secondsLeft = 20;
+
+    let recognition = null;
+    let latestTranscript = '';
+    let attemptCount = 0;
+    let wordMatched = false;
+
+    // Load word lists from Google Sheet on startup via fetch()
+    window.onload = function() {
+      fetch(SCRIPT_URL)
+        .then(response => {
+          if (!response.ok) throw new Error('Network response was not ok');
+          return response.json();
+        })
+        .then(data => {
+          allLists = data;
+          const select = document.getElementById('studentSelect');
+          Object.keys(data).forEach(initials => {
+            const opt = document.createElement('option');
+            opt.value = initials;
+            opt.textContent = initials;
+            select.appendChild(opt);
+          });
+          document.getElementById('loadingMsg').classList.add('hidden');
+          document.getElementById('pickerArea').classList.remove('hidden');
+        })
+        .catch(err => {
+          document.getElementById('loadingMsg').textContent = 'Could not load word lists. Please refresh.';
+          console.error(err);
+        });
+
+      document.getElementById('studentSelect').addEventListener('change', function() {
+        document.getElementById('startBtn').disabled = !this.value;
+      });
+    };
+
+    function startMission() {
+      currentStudent = document.getElementById('studentSelect').value;
+      if (!currentStudent || !allLists[currentStudent]) return;
+
+      wordQueue = allLists[currentStudent].words;
+      if (wordQueue.length === 0) {
+        alert('No words are listed for ' + currentStudent + ' yet!');
+        return;
+      }
+
+      currentIndex = 0;
+      document.getElementById('studentBadge').textContent = 'Astronaut: ' + currentStudent;
+      document.getElementById('setupScreen').classList.add('hidden');
+      document.getElementById('practiceScreen').classList.remove('hidden');
+      loadCurrentWord();
+    }
+
+    function loadCurrentWord() {
+      const target = wordQueue[currentIndex];
+      document.getElementById('wordDisplay').textContent = target;
+      document.getElementById('wordCounter').textContent = `Word ${currentIndex + 1} of ${wordQueue.length}`;
+      
+      const pct = (currentIndex / wordQueue.length) * 100;
+      document.getElementById('progressFill').style.width = pct + '%';
+
+      // Reset state for new word
+      recordedBlob = null;
+      latestTranscript = '';
+      attemptCount = 0;
+      wordMatched = false;
+
+      setBanner('Tap "Record Word" and say the word clearly.', 'neutral');
+      document.getElementById('recordBtn').textContent = '🎙️ Record Word';
+      document.getElementById('recordBtn').classList.remove('hidden');
+      document.getElementById('stopBtn').classList.add('hidden');
+      document.getElementById('playBtn').classList.add('hidden');
+      document.getElementById('nextBtn').classList.add('hidden');
+    }
+
+    async function startRecording() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        latestTranscript = '';
+
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = event => {
+          if (event.data.size > 0) audioChunks.push(event.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(track => track.stop());
+          recordedBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType });
+          if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
+          recordedAudioUrl = URL.createObjectURL(recordedBlob);
+          evaluateAttempt();
+        };
+
+        // Start Chrome Speech Recognition alongside audio capture
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {
+          recognition = new SpeechRecognition();
+          recognition.lang = 'en-US';
+          recognition.interimResults = false;
+          recognition.maxAlternatives = 3;
+
+          recognition.onresult = (event) => {
+            let transcripts = [];
+            for (let i = 0; i < event.results[0].length; i++) {
+              transcripts.push(event.results[0][i].transcript.toLowerCase().trim());
+            }
+            latestTranscript = transcripts.join(' | ');
+          };
+          recognition.onerror = () => {}; // Fail silently; audio is still saved
+          recognition.start();
+        }
+
+        mediaRecorder.start();
+        attemptCount++;
+
+        // UI updates for recording
+        document.getElementById('recordBtn').classList.add('hidden');
+        document.getElementById('playBtn').classList.add('hidden');
+        document.getElementById('nextBtn').classList.add('hidden');
+        document.getElementById('stopBtn').classList.remove('hidden');
+        setBanner('Listening... Tap Stop when you finish saying the word!', 'neutral');
+
+        // 20-second hard cap countdown
+        secondsLeft = 20;
+        document.getElementById('timerText').textContent = secondsLeft;
+        timerInterval = setInterval(() => {
+          secondsLeft--;
+          document.getElementById('timerText').textContent = secondsLeft;
+          if (secondsLeft <= 0) {
+            stopRecording();
+          }
+        }, 1000);
+
+      } catch (err) {
+        setBanner('Mic error: ' + err.name + ' - ' + err.message, 'retry');
+      }
+    }
+
+    function stopRecording() {
+      clearInterval(timerInterval);
+      if (recognition) {
+        try { recognition.stop(); } catch (e) {}
+      }
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+      document.getElementById('stopBtn').classList.add('hidden');
+    }
+
+    function evaluateAttempt() {
+      const target = wordQueue[currentIndex].toLowerCase().trim();
+      // Check if any speech alternative contains the target word
+      const heardWords = latestTranscript.replace(/[^a-z\s|]/g, '').split(/[\s|]+/);
+      wordMatched = heardWords.includes(target);
+
+      document.getElementById('playBtn').classList.remove('hidden');
+      document.getElementById('recordBtn').classList.remove('hidden');
+      document.getElementById('recordBtn').textContent = '🔄 Try Again';
+
+      if (wordMatched) {
+        setBanner(`⭐ Awesome! You said "${wordQueue[currentIndex]}"!`, 'success');
+        document.getElementById('nextBtn').classList.remove('hidden');
+      } else if (attemptCount <= 2) {
+        // Gentle retry prompt up to 2 times
+        const triesLeft = 3 - attemptCount;
+        setBanner(`🚀 Good effort! Try reading "${wordQueue[currentIndex]}" again. (${triesLeft} ${triesLeft === 1 ? 'try' : 'tries'} left)`, 'retry');
+        // Still allow moving on after 1st try just in case speech-to-text misheard a speech impediment
+        if (attemptCount >= 2) {
+          document.getElementById('nextBtn').classList.remove('hidden');
+        }
+      } else {
+        // After 2 retries (3rd attempt total), let them move forward smoothly without frustration
+        setBanner(`👍 Recording saved! Tap "Next Word" to keep flying.`, 'neutral');
+        document.getElementById('nextBtn').classList.remove('hidden');
+      }
+    }
+
+    function playRecording() {
+      if (recordedAudioUrl) {
+        const audio = new Audio(recordedAudioUrl);
+        audio.play();
+      }
+    }
+
+    function submitAndNext() {
+      if (!recordedBlob) return;
+
+      document.getElementById('nextBtn').disabled = true;
+      document.getElementById('recordBtn').disabled = true;
+      setBanner('Saving your recording to mission control...', 'neutral');
+
+      const reader = new FileReader();
+      reader.readAsDataURL(recordedBlob);
+      reader.onloadend = function() {
+        const base64Data = reader.result.split(',')[1];
+        const payload = {
+          student: currentStudent,
+          targetWord: wordQueue[currentIndex],
+          transcript: latestTranscript,
+          isMatch: wordMatched,
+          attempts: attemptCount,
+          mimeType: recordedBlob.type,
+          audioBase64: base64Data
+        };
+
+        fetch(SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify(payload)
+        })
+          .then(function() {
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('recordBtn').disabled = false;
+            currentIndex++;
+            if (currentIndex < wordQueue.length) {
+              loadCurrentWord();
+            } else {
+              document.getElementById('progressFill').style.width = '100%';
+              document.getElementById('practiceScreen').classList.add('hidden');
+              document.getElementById('finalName').textContent = currentStudent;
+              document.getElementById('completeScreen').classList.remove('hidden');
+            }
+          })
+          .catch(function(err) {
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('recordBtn').disabled = false;
+            setBanner('Oops, connection hiccup! Tap "Next Word" to try saving again.', 'retry');
+            console.error(err);
+          });
+      };
+    }
+
+    function setBanner(text, type) {
+      const banner = document.getElementById('statusBanner');
+      banner.textContent = text;
+      banner.className = 'status-banner';
+      if (type === 'success') banner.classList.add('status-success');
+      if (type === 'retry') banner.classList.add('status-retry');
+    }
+  </script>
+</body>
+</html>
